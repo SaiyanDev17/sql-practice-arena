@@ -88,7 +88,7 @@
     <h1>&#128202; SQL Practice Arena</h1>
     <p>Questions from <a href="https://youtu.be/YdoR3bGAEx4" target="_blank" rel="noopener">Gate Smashers — Complete SQL Interview Questions in One Shot</a> + extra practice. Write a query &rarr; it runs on a real in-browser database &rarr; instant right/wrong with correction.</p>
   </div>
-  <div class="scorebox"><b id="scoreNum">0 / 32</b> solved<div class="bar"><i id="scoreBar"></i></div></div>
+  <div class="scorebox"><b id="scoreNum">0 / 43</b> solved<div class="bar"><i id="scoreBar"></i></div></div>
 </header>
 
 <nav class="tabs">
@@ -113,6 +113,7 @@
     </section>
 
     <section class="card">
+      <p class="muted" style="margin:0 0 8px">&#128274; Every question runs on its <b>own fresh copy</b> of the tables — DROP / DELETE / UPDATE in one question never affects any other question, and reloading this page always brings the original tables back.</p>
       <label for="editor" style="font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:var(--teal-dark)">Your query:</label>
       <textarea id="editor" spellcheck="false" placeholder="SELECT ... FROM ... -- press Ctrl+Enter to test"></textarea>
       <div class="btnrow">
@@ -138,7 +139,8 @@
       <div class="pgtablebtns" id="pgTableBtns"></div>
       <div id="pgTableView"></div>
       <textarea id="pgEditor" spellcheck="false" style="margin-top:14px;width:100%;min-height:120px;background:var(--editor);color:#e8f3ef;border:none;border-radius:8px;padding:14px;font-family:Consolas,monospace;font-size:14.5px" placeholder="SELECT * FROM employees WHERE salary > 80000;">SELECT * FROM employees WHERE salary > 80000;</textarea>
-      <div class="btnrow"><button class="act primary" onclick="runPlayground()">&#9654; Run Query</button></div>
+      <div class="btnrow"><button class="act primary" onclick="runPlayground()">&#9654; Run Query</button><button class="act amberbtn" onclick="resetPlayground()">&#8635; Reset Database</button></div>
+      <p class="muted" style="margin-top:8px">Isolation: the playground has its own disposable database. DROP/DELETE here never touches the practice questions, and Reset Database (or simply reloading the page) restores every table with its original data.</p>
       <div class="feedback" id="pgFeedback"></div>
       <div id="pgResult" style="margin-top:12px"></div>
     </section>
@@ -391,7 +393,77 @@ const QUESTIONS = [
   q:`Find the student(s) with the <b>highest marks</b>: <code>student_name</code> and <code>marks</code>. Use a subquery comparing against the maximum.`,
   hint:`marks = (SELECT MAX(marks) FROM students). Equality, not greater-than, keeps ties correctly.`,
   solution:`SELECT student_name, marks\nFROM students\nWHERE marks = (SELECT MAX(marks) FROM students);`,
-  explain:`Expected: Nina Rao, 95. Using <code>= MAX(...)</code> instead of ORDER BY ... LIMIT 1 means tied toppers all appear — the tie-safe habit from Q28.`}
+  explain:`Expected: Nina Rao, 95. Using <code>= MAX(...)</code> instead of ORDER BY ... LIMIT 1 means tied toppers all appear — the tie-safe habit from Q28.`},
+
+ /* Window functions */
+ {id:33,cat:'8 · Window Functions',topic:'RANK() OVER',diff:'Medium',setup:'emp',
+  title:'Rank every salary',
+  q:`Show <code>emp_name</code>, <code>salary</code> and each salary's <b>rank</b> (highest salary = rank 1) as <code>salary_rank</code>, using a window function so every employee row stays.`,
+  hint:`RANK() OVER (ORDER BY salary DESC) computes a rank per row without collapsing rows like GROUP BY would.`,
+  solution:`SELECT emp_name, salary,\n       RANK() OVER (ORDER BY salary DESC) AS salary_rank\nFROM employees;`,
+  explain:`Window functions return one output row per input row — unlike GROUP BY. Tied salaries (95000 twice) share rank 3, and the next rank skips to 5: 1, 2, 3, 3, 5… That gap is the signature of RANK().`},
+ {id:34,cat:'8 · Window Functions',topic:'DENSE_RANK() OVER',diff:'Medium',setup:'emp',
+  title:'Dense rank (no gaps)',
+  q:`Same as Q33, but use <b>DENSE_RANK</b> so ranks have <b>no gaps</b> after ties. Columns: <code>emp_name</code>, <code>salary</code>, <code>salary_rank</code>.`,
+  hint:`Swap RANK for DENSE_RANK. Compare Q33: there the rank after the 95000 tie jumped to 5.`,
+  solution:`SELECT emp_name, salary,\n       DENSE_RANK() OVER (ORDER BY salary DESC) AS salary_rank\nFROM employees;`,
+  explain:`DENSE_RANK: 1, 2, 3, 3, 4… Interview one-liner: RANK leaves gaps after ties, DENSE_RANK does not, ROW_NUMBER() numbers every row uniquely (no shared ranks at all).`},
+ {id:35,cat:'8 · Window Functions',topic:'ROW_NUMBER() + PARTITION BY',diff:'Hard',setup:'emp',
+  title:'Row number inside each department',
+  q:`For each employee show <code>emp_name</code>, <code>dept_id</code> and a row number <code>rn</code> that <b>restarts in every department</b>, ordered by salary high→low within the department. IT should get rn 1–4, HR 1–2, etc.`,
+  hint:`PARTITION BY dept_id splits the window per department; ORDER BY inside OVER sorts within each partition.`,
+  solution:`SELECT emp_name, dept_id,\n       ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn\nFROM employees;`,
+  explain:`PARTITION BY is like GROUP BY, but rows are not collapsed — handy for "top N per group" problems. Here Aarav is IT's rn=1, Arjun is HR's rn=1, and so on.`},
+ {id:36,cat:'8 · Window Functions',topic:'Top-N per group pattern',diff:'Hard',setup:'emp',
+  title:'Top earner in each department',
+  q:`Show the <b>highest-paid employee of every department</b>: <code>emp_name</code>, <code>dept_id</code>, <code>salary</code>. Use the window pattern from Q35 (wrap it in a subquery and filter rn = 1).`,
+  hint:`Compute ROW_NUMBER() per department in an inner query, then keep WHERE rn = 1 outside — window functions cannot be filtered in the same SELECT's WHERE.`,
+  solution:`SELECT emp_name, dept_id, salary\nFROM (\n  SELECT emp_name, dept_id, salary,\n         ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn\n  FROM employees\n) WHERE rn = 1;`,
+  explain:`Expected 4 rows: Arjun (HR, 70000), Aarav (IT, 120000), Meera (Sales, 95000), Vikram (Finance, 110000). "Top 1 per group" is among the most-asked window patterns in placements. Note: rn=1 keeps only one tied topper — use RANK() if you want all tied toppers.`},
+ {id:37,cat:'8 · Window Functions',topic:'Running total (SUM OVER rolling)',diff:'Hard',setup:'emp',ordered:true,
+  title:'Running salary total by hire date',
+  q:`List employees in <code>hire_date</code> order with a <b>running total</b> of salaries: <code>emp_name</code>, <code>hire_date</code>, <code>running_total</code>. The total on each row includes that employee's salary and all earlier hires'. Order matters.`,
+  hint:`SUM(salary) OVER (ORDER BY hire_date) without PARTITION BY = one rolling window over all rows so far. Add an outer ORDER BY hire_date for a fixed output order.`,
+  solution:`SELECT emp_name, hire_date,\n       SUM(salary) OVER (ORDER BY hire_date) AS running_total\nFROM employees\nORDER BY hire_date;`,
+  explain:`First row (Vikram, 2019-05-25) shows 110000; second (Meera) shows 110000+95000=205000; the last row reaches the grand total 928000. Default frame here is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW (peers with equal dates would share a total — hire dates are unique in this data).`},
+ {id:38,cat:'8 · Window Functions',topic:'AVG() OVER PARTITION',diff:'Medium',setup:'emp',
+  title:'Department average on every row',
+  q:`Show each employee's <code>emp_name</code>, <code>dept_id</code>, <code>salary</code> and their department's average salary as <code>dept_avg_salary</code> — <b>without</b> collapsing to one row per department.`,
+  hint:`AVG(salary) OVER (PARTITION BY dept_id): the aggregate is broadcast onto every row of its partition.`,
+  solution:`SELECT emp_name, dept_id, salary,\n       AVG(salary) OVER (PARTITION BY dept_id) AS dept_avg_salary\nFROM employees;`,
+  explain:`12 rows out, each carrying its department average (IT rows show 93750 = 375000/4). This is the classic "compare each row to its group average" trick — impossible with plain GROUP BY without a self-join or subquery.`},
+
+ /* Modify data */
+ {id:39,cat:'9 · DELETE, DROP, TRUNCATE & UPDATE',topic:'DELETE with WHERE',diff:'Medium',setup:'emp',mutateTables:['employees'],
+  title:'Delete the lowest earners',
+  q:`<b>Delete</b> every employee whose salary is <b>below 50000</b>. The grader checks the <code>employees</code> table afterwards: 12 rows in, 10 should remain.`,
+  hint:`DELETE FROM employees WHERE salary < 50000; — always double-check the WHERE before running a DELETE.`,
+  solution:`DELETE FROM employees\nWHERE salary < 50000;`,
+  explain:`Removes Kiran (48000) and Divya (45000). Interview safety rule: <code>DELETE FROM t</code> with no WHERE deletes ALL rows. And DELETE removes rows only — the table structure stays, unlike DROP (Q41).`},
+ {id:40,cat:'9 · DELETE, DROP, TRUNCATE & UPDATE',topic:'DELETE + subquery',diff:'Hard',setup:'emp',mutateTables:['employees'],
+  title:'Delete a whole department’s staff',
+  q:`Delete all employees of the department located in <b>Chennai</b>, using a subquery on <code>departments</code>. Afterwards 9 employees should remain.`,
+  hint:`Same IN-subquery shape as Q27, but the outer statement is DELETE instead of SELECT.`,
+  solution:`DELETE FROM employees\nWHERE dept_id IN (\n  SELECT dept_id FROM departments WHERE location = 'Chennai'\n);`,
+  explain:`Removes Vikram, Ananya and Rohan (Finance, dept 104). Note the departments table itself is untouched — deleting child rows does not delete the parent row.`},
+ {id:41,cat:'9 · DELETE, DROP, TRUNCATE & UPDATE',topic:'DROP TABLE',diff:'Medium',setup:'emp',mutateTables:['departments','employees'],
+  title:'Drop the departments table',
+  q:`<b>Drop</b> the <code>departments</code> table entirely. Afterwards it must not exist, while <code>employees</code> keeps all 12 rows. (This runs on a disposable copy — other questions are unaffected.)`,
+  hint:`DROP TABLE departments; — compare DELETE (removes rows) vs DROP (removes structure + data + indexes).`,
+  solution:`DROP TABLE departments;`,
+  explain:`DROP destroys the table object itself; there is no undo. Production safety: <code>DROP TABLE IF EXISTS departments;</code> avoids an error if it is already gone, and tools often ask about CASCADE (dropping dependent objects/foreign keys) dropping dependents too.`},
+ {id:42,cat:'9 · DELETE, DROP, TRUNCATE & UPDATE',topic:'TRUNCATE ≈ DELETE all',diff:'Medium',setup:'students',mutateTables:['students'],
+  title:'Empty the students table (TRUNCATE)',
+  q:`Empty the <code>students</code> table completely but <b>keep the table</b> so future INSERTs still work. In MySQL/PostgreSQL this is TRUNCATE TABLE — this app runs SQLite, which has no TRUNCATE, so use its equivalent (typing TRUNCATE also works here; the app translates it).`,
+  hint:`DELETE FROM students; with no WHERE removes every row. The empty table (columns intact) is what remains.`,
+  solution:`DELETE FROM students;`,
+  explain:`TRUNCATE vs DELETE: TRUNCATE is usually faster, removes all rows, and resets AUTO_INCREMENT/identity counters; plain DELETE (no WHERE) reaches the same row state in SQLite. Difference vs DROP Q41: the table object and its columns survive TRUNCATE/DELETE-all, so INSERTs still work.`},
+ {id:43,cat:'9 · DELETE, DROP, TRUNCATE & UPDATE',topic:'UPDATE',diff:'Medium',setup:'emp',mutateTables:['employees'],
+  title:'Bonus: 10% raise for IT Developers',
+  q:`Give every <b>Developer in department 102</b> a <b>10% salary raise</b> using UPDATE. Afterwards: Priya 85000→93500, Rahul 75000→82500, Ishita 95000→104500; everyone else unchanged.`,
+  hint:`UPDATE employees SET salary = salary * 1.1 WHERE dept_id = 102 AND job_title = 'Developer';`,
+  solution:`UPDATE employees\nSET salary = salary * 1.1\nWHERE dept_id = 102 AND job_title = 'Developer';`,
+  explain:`salary * 1.1 references each row's current value. Aarav is in dept 102 but is Manager, so he correctly keeps 120000 — the job_title condition matters. Same WHERE-care warning as DELETE.`}
 ];
 /* Q20 explanation fix: verify totals in code comments only */
 
@@ -408,7 +480,12 @@ function freshDB(setupKey){
   db.exec(SETUPS[setupKey].sql);
   return db;
 }
+function translateTruncate(sql){
+  // SQLite has no TRUNCATE; accept the MySQL/Postgres spelling and run its equivalent.
+  return sql.replace(/\bTRUNCATE\s+(?:TABLE\s+)?([A-Za-z_]\w*)/gi, 'DELETE FROM $1');
+}
 function runQuery(db, sql){
+  sql = translateTruncate(sql);
   const clean = sql.trim().replace(/;\s*$/, '');
   if(!clean) throw new Error('Query is empty.');
   const sets = db.exec(clean);
@@ -511,7 +588,7 @@ function selectQuestion(i){
   document.querySelectorAll('.qitem').forEach(el=>el.classList.remove('active'));
   const btn=document.getElementById('side-'+q.id); if(btn) btn.classList.add('active');
   document.getElementById('qMeta').innerHTML =
-    `<span class="chip">Q${q.id}</span><span class="chip">${esc(q.cat)}</span><span class="chip topic">Video topic: ${esc(q.topic)}</span><span class="chip diff-${q.diff}">Level: ${q.diff}</span>${q.ordered?'<span class="chip">Order matters</span>':''}`;
+    `<span class="chip">Q${q.id}</span><span class="chip">${esc(q.cat)}</span><span class="chip topic">Video topic: ${esc(q.topic)}</span><span class="chip diff-${q.diff}">Level: ${q.diff}</span>${q.ordered?'<span class="chip">Order matters</span>':''}${q.mutateTables?'<span class="chip diff-Medium">Changes data · disposable copy</span>':''}`;
   document.getElementById('qTitle').textContent = q.title;
   document.getElementById('qText').innerHTML = q.q;
   const db=freshDB(q.setup);
@@ -542,8 +619,70 @@ function showSolution(){
 }
 function goNext(){ selectQuestion((currentIdx+1)%QUESTIONS.length); window.scrollTo({top:0,behavior:'smooth'}); }
 
+/* --- Mutation questions (DELETE / DROP / TRUNCATE / UPDATE): grade the table AFTER the query --- */
+function tableExists(db,t){
+  const r=db.exec(`SELECT name FROM sqlite_master WHERE type='table' AND name='${t}'`);
+  return r.length>0 && r[0].values.length>0;
+}
+function dumpState(db,tables){
+  const d={}; tables.forEach(t=>{ d[t]= tableExists(db,t) ? runQuery(db,`SELECT * FROM ${t}`) : null; }); return d;
+}
+function stateHtml(dump,t){
+  return dump[t] ? renderTable(dump[t]) : `<p class="muted">(table <code>${esc(t)}</code> does not exist — dropped)</p>`;
+}
+function testMutate(q){
+  const userSql=document.getElementById('editor').value;
+  const fb=document.getElementById('feedback');
+  let exp, got, initial, err='';
+  try{
+    let db=freshDB(q.setup); db.exec(translateTruncate(q.solution)); exp=dumpState(db,q.mutateTables); db.close();
+    db=freshDB(q.setup); db.exec(translateTruncate(userSql)); got=dumpState(db,q.mutateTables); db.close();
+    db=freshDB(q.setup); initial=dumpState(db,q.mutateTables); db.close();
+  }catch(e){ err=e.message; }
+  fb.className='feedback show';
+  if(err){
+    const tip=friendlyError(err,userSql);
+    fb.classList.add('bad');
+    fb.innerHTML=`<h3>&#10060; Query error — not counted yet</h3><pre class="err">${esc(err)}</pre>${tip?`<p><b>Fix:</b> ${tip}</p>`:''}<p>Nothing was changed anywhere — this question always runs on a fresh disposable copy. Fix the query and test again.</p>`;
+    return;
+  }
+  const problems=[];
+  const unchanged = q.mutateTables.every(t=>{
+    const a=initial[t], b=got[t];
+    if(!a&&!b) return true; if(!a||!b) return false;
+    return [...a.values.map(rowKey)].sort().join('|')===[...b.values.map(rowKey)].sort().join('|');
+  });
+  if(unchanged) problems.push(`The data is <b>unchanged</b> — your query did not modify anything (a SELECT only reads, or your WHERE matched 0 rows). This question needs a DELETE / DROP / UPDATE that actually changes the table.`);
+  q.mutateTables.forEach(t=>{
+    const e=exp[t], g=got[t];
+    if(!e && g) problems.push(`Table <code>${t}</code> still exists — the expected result drops it. Did you run <code>DROP TABLE ${t}</code>?`);
+    else if(e && !g) problems.push(`Table <code>${t}</code> is missing, but it should exist afterwards with ${e.values.length} row(s). You may have used DROP where DELETE belongs (DROP removes the table itself; DELETE removes only rows).`);
+    else if(e && g){
+      if(e.columns.length!==g.columns.length) problems.push(`Table <code>${t}</code> has ${g.columns.length} column(s); expected ${e.columns.length}.`);
+      if(e.values.length!==g.values.length) problems.push(`<code>${t}</code> has <b>${g.values.length}</b> row(s) after your query; expected <b>${e.values.length}</b>. Check your WHERE condition — it may match too many or too few rows.`);
+      else if([...e.values.map(rowKey)].sort().join('|')!==[...g.values.map(rowKey)].sort().join('|'))
+        problems.push(`<code>${t}</code> has the right number of rows but the <b>contents</b> differ — the wrong rows were changed/deleted. Compare the tables below.`);
+    }
+  });
+  if(problems.length===0){
+    solved.add(q.id); saveProgress(); buildSidebar();
+    fb.classList.add('ok');
+    fb.innerHTML=`<h3>&#127881; Correct! Q${q.id} solved 🎉</h3><p>After running your query the table state matches exactly (${q.mutateTables.map(t=>`<code>${esc(t)}</code>: ${exp[t]?exp[t].values.length+' rows':'dropped'}`).join(', ')}). And don't worry — it ran on a disposable copy, so no other question was affected.</p>`;
+    document.getElementById('solutionCode').textContent=q.solution;
+    document.getElementById('solutionExplain').innerHTML='<b>Why this works:</b> '+q.explain;
+    document.getElementById('solutionBox').classList.add('show');
+    document.getElementById('nextBtn').style.display='';
+  } else {
+    fb.classList.add('bad');
+    fb.innerHTML=`<h3>&#10060; Not quite — here's the difference</h3><ul style="margin:4px 0 0 16px;padding:0">${problems.map(p=>`<li>${p}</li>`).join('')}</ul>
+      <p>Compare the table state expected vs after your query below. Use a <b>Hint</b>, fix it, and test again — every test starts from a fresh copy, so nothing is ever permanently broken.</p>` +
+      q.mutateTables.map(t=>`<div class="diffgrid"><div><h4>&#9989; Expected <code>${esc(t)}</code> afterwards</h4>${stateHtml(exp,t)}</div><div><h4>&#128221; Your <code>${esc(t)}</code> afterwards</h4>${stateHtml(got,t)}</div></div>`).join('');
+  }
+}
+
 function testQuery(){
   const q=QUESTIONS[currentIdx];
+  if(q.mutateTables){ testMutate(q); return; }
   const userSql=document.getElementById('editor').value;
   const fb=document.getElementById('feedback');
   let exp, got, err='';
@@ -581,15 +720,35 @@ function testQuery(){
 
 /* ---------------- Playground ---------------- */
 let pgDB=null;
+function resetPlayground(){
+  if(pgDB) pgDB.close();
+  pgDB=new SQL.Database(); pgDB.exec(ALL_SETUP);
+  refreshPgButtons();
+  pgViewTable('employees');
+  const fb=document.getElementById('pgFeedback');
+  fb.className='feedback show ok';
+  fb.innerHTML=`<h3>&#9989; Playground database reset</h3><p>All tables (<code>departments</code>, <code>employees</code>, <code>students</code>) are back with their original data. The playground has its own disposable database — dropping or deleting here never affects the practice questions, and reloading the page also restores everything.</p>`;
+}
+function refreshPgButtons(){
+  const btns=document.getElementById('pgTableBtns');
+  let tables=[];
+  try{ const r=pgDB.exec(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name`); if(r.length) tables=r[0].values.map(v=>v[0]); }catch(e){}
+  btns.innerHTML = tables.length
+    ? tables.map(t=>`<button class="act ghost" onclick="pgViewTable('${t}')">${esc(t)}</button>`).join('')
+    : '<span class="muted">No tables left — you dropped them all. Press Reset Database below to restore.</span>';
+}
 function buildPlayground(){
   pgDB=new SQL.Database(); pgDB.exec(ALL_SETUP);
-  const btns=document.getElementById('pgTableBtns');
-  btns.innerHTML=['departments','employees','students'].map(t=>`<button class="act ghost" onclick="pgViewTable('${t}')">${t}</button>`).join('');
+  refreshPgButtons();
   pgViewTable('employees');
 }
 function pgViewTable(t){
-  const res=runQuery(pgDB,`SELECT * FROM ${t}`);
-  document.getElementById('pgTableView').innerHTML=`<p class="tname" style="margin:6px 0">${t}</p>`+renderTable(res);
+  try{
+    const res=runQuery(pgDB,`SELECT * FROM ${t}`);
+    document.getElementById('pgTableView').innerHTML=`<p class="tname" style="margin:6px 0">${esc(t)}</p>`+renderTable(res);
+  }catch(e){
+    document.getElementById('pgTableView').innerHTML=`<p class="muted">Table <code>${esc(t)}</code> no longer exists in the playground (you dropped it). Press <b>Reset Database</b> to bring all tables back — practice questions are unaffected either way.</p>`;
+  }
 }
 function runPlayground(){
   const fb=document.getElementById('pgFeedback'), out=document.getElementById('pgResult');
@@ -597,7 +756,8 @@ function runPlayground(){
   try{
     const sets=pgDB.exec(document.getElementById('pgEditor').value.trim().replace(/;\s*$/,''));
     fb.classList.add('ok');
-    fb.innerHTML=`<h3>&#9989; Ran OK</h3><p class="muted">If you changed data (INSERT/UPDATE/DELETE/CREATE), the table buttons above now show the new state — in this playground only.</p>`;
+    refreshPgButtons();
+    fb.innerHTML=`<h3>&#9989; Ran OK</h3><p class="muted">If you changed data (INSERT/UPDATE/DELETE/CREATE/DROP), the table buttons above now show the new state — in this playground only. Press <b>Reset Database</b> to restore everything.</p>`;
     out.innerHTML = sets.length ? renderTable(sets[sets.length-1]) : '<p class="muted">Statements executed. Use a SELECT (or click a table button) to see data.</p>';
   }catch(e){
     fb.classList.add('bad');
@@ -611,6 +771,7 @@ function switchTab(tab){
   document.getElementById('practiceView').classList.toggle('hidden',!prac);
   document.getElementById('playgroundView').classList.toggle('hidden',prac);
   document.getElementById('sidebar').classList.toggle('hidden',!prac);
+  if(!prac && pgDB) refreshPgButtons(); // reflect any tables dropped in the playground
 }
 
 /* Editor niceties */
