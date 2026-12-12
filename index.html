@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Practice — Gate Smashers One-Shot Questions</title>
+<style>
+  :root{
+    --paper:#f7f4ec; --card:#fffdf7; --ink:#1a2e35; --muted:#5b6b70;
+    --teal:#0f766e; --teal-dark:#115e59; --editor:#12262b; --amber:#d97706;
+    --ok:#15803d; --ok-bg:#e9f7ee; --bad:#dc2626; --bad-bg:#fdecec;
+    --line:#e3ddcd; --chip:#efe9d8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--paper);color:var(--ink)}
+  header{background:#173a3f;color:#f3efe3;padding:14px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  header h1{font-size:21px;margin:0;font-weight:700;letter-spacing:.3px}
+  header p{margin:2px 0 0;font-size:13px;color:#bcd0cb;font-family:Verdana,sans-serif}
+  header a{color:#fbbf24;text-decoration:none}
+  header a:hover{text-decoration:underline}
+  .scorebox{font-family:Verdana,sans-serif;font-size:13px;text-align:right}
+  .scorebox b{color:#fbbf24;font-size:16px}
+  .bar{width:220px;height:9px;background:#2c4f52;border-radius:6px;margin-top:6px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:#f59e0b;width:0%;transition:width .4s}
+  nav.tabs{padding:10px 22px 0;display:flex;gap:8px;font-family:Verdana,sans-serif}
+  .tabbtn{border:1px solid var(--line);background:var(--card);padding:8px 16px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;font-family:Verdana,sans-serif;color:var(--muted)}
+  .tabbtn.active{background:var(--card);color:var(--teal-dark);border-bottom-color:var(--card);font-weight:bold}
+  main{display:grid;grid-template-columns:272px 1fr;gap:16px;padding:14px 22px 30px;max-width:1320px;margin:0 auto}
+  aside{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;height:fit-content;position:sticky;top:14px;max-height:calc(100vh - 150px);overflow:auto}
+  aside h3{margin:14px 4px 6px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--teal);font-family:Verdana,sans-serif}
+  aside h3:first-child{margin-top:2px}
+  .qitem{display:block;width:100%;text-align:left;border:none;background:none;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:13.5px;font-family:Verdana,sans-serif;color:var(--ink)}
+  .qitem:hover{background:var(--chip)}
+  .qitem.active{background:#d9ece8;font-weight:bold;color:var(--teal-dark)}
+  .qitem .done{color:var(--ok);float:right}
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:16px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-family:Verdana,sans-serif}
+  .chip{background:var(--chip);border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:11.5px;color:var(--muted)}
+  .chip.topic{background:#d9ece8;color:var(--teal-dark);border-color:#bcd9d2}
+  .chip.diff-Medium{background:#fdeeda;color:#92400e}
+  h2.qtitle{margin:4px 0 8px;font-size:21px}
+  .qtext{font-size:16.5px;line-height:1.55;margin:0 0 4px}
+  .qtext code,td code{font-family:Consolas,monospace;background:#efe9d8;padding:1px 5px;border-radius:4px;font-size:.92em}
+  details.schema{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fcf9f1}
+  details.schema summary{cursor:pointer;font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:var(--teal-dark)}
+  .tableswrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:10px}
+  .tname{font-family:Consolas,monospace;font-weight:bold;font-size:13px;margin:0 0 4px;color:var(--teal-dark)}
+  .tscroll{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+  table{border-collapse:collapse;width:100%;font-family:Verdana,sans-serif;font-size:12.5px}
+  th{background:#173a3f;color:#f3efe3;text-align:left;padding:6px 8px;position:sticky;top:0;white-space:nowrap}
+  td{padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  tr:nth-child(even) td{background:#faf6ea}
+  td.null{color:#b08968;font-style:italic}
+  textarea#editor{width:100%;min-height:130px;background:var(--editor);color:#e8f3ef;border:none;border-radius:8px;padding:14px;font-family:Consolas,'Courier New',monospace;font-size:14.5px;line-height:1.5;resize:vertical;tab-size:2}
+  textarea#editor:focus{outline:2px solid var(--teal)}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-family:Verdana,sans-serif}
+  button.act{border:none;border-radius:8px;padding:10px 18px;font-size:14px;cursor:pointer;font-family:Verdana,sans-serif;font-weight:bold}
+  .primary{background:var(--teal);color:#fff}
+  .primary:hover{background:var(--teal-dark)}
+  .ghost{background:var(--chip);color:var(--ink);border:1px solid var(--line)!important}
+  .amberbtn{background:#f59e0b;color:#1a2e35}
+  .kbd{font-size:11px;opacity:.75;font-weight:normal}
+  .hintbox{margin-top:12px;background:#fdf6e3;border:1px solid #eed9a4;border-radius:8px;padding:11px 14px;font-size:14.5px;line-height:1.5}
+  .feedback{margin-top:14px;border-radius:10px;padding:16px 18px;font-family:Verdana,sans-serif;font-size:14px;line-height:1.55;display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--ok-bg);border:1px solid #a9dcbb}
+  .feedback.bad{background:var(--bad-bg);border:1px solid #f3b8b8}
+  .feedback h3{margin:0 0 6px;font-size:17px}
+  .feedback.ok h3{color:var(--ok)} .feedback.bad h3{color:var(--bad)}
+  .feedback pre.err{background:#fff;border:1px solid #f3b8b8;border-radius:7px;padding:9px 12px;font-size:13px;white-space:pre-wrap;color:#7f1d1d}
+  .diffgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+  @media(max-width:900px){main{grid-template-columns:1fr}aside{position:static;max-height:300px}.diffgrid{grid-template-columns:1fr}}
+  .diffgrid h4{margin:0 0 5px;font-size:13px}
+  .solution{margin-top:14px;display:none}
+  .solution.show{display:block}
+  .solution pre{background:var(--editor);color:#b8ecd9;border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.55}
+  .explain{background:#eef6f3;border:1px solid #c3e0d7;border-radius:8px;padding:11px 14px;font-size:14.5px;line-height:1.55;margin-top:10px}
+  .muted{color:var(--muted);font-family:Verdana,sans-serif;font-size:12.5px}
+  .hidden{display:none!important}
+  #loader{padding:60px;text-align:center;font-family:Verdana,sans-serif;color:var(--muted);font-size:15px}
+  .pgtablebtns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-family:Verdana,sans-serif}
+  address{font-style:normal}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>&#128202; SQL Practice Arena</h1>
+    <p>Questions from <a href="https://youtu.be/YdoR3bGAEx4" target="_blank" rel="noopener">Gate Smashers — Complete SQL Interview Questions in One Shot</a> + extra practice. Write a query &rarr; it runs on a real in-browser database &rarr; instant right/wrong with correction.</p>
+  </div>
+  <div class="scorebox"><b id="scoreNum">0 / 32</b> solved<div class="bar"><i id="scoreBar"></i></div></div>
+</header>
+
+<nav class="tabs">
+  <button class="tabbtn active" id="tabPractice" onclick="switchTab('practice')">&#9997;&#65039; Practice Questions</button>
+  <button class="tabbtn" id="tabPlay" onclick="switchTab('playground')">&#128300; Free Playground</button>
+</nav>
+
+<div id="loader">Loading SQL engine (SQLite in your browser)&hellip;<br><span class="muted">First load needs internet for the engine file; after that it is cached.</span></div>
+
+<main id="app" class="hidden">
+  <aside id="sidebar"></aside>
+
+  <div id="practiceView">
+    <section class="card">
+      <div class="meta" id="qMeta"></div>
+      <h2 class="qtitle" id="qTitle"></h2>
+      <p class="qtext" id="qText"></p>
+      <details class="schema" open>
+        <summary>Tables for this question (live data)</summary>
+        <div class="tableswrap" id="qTables"></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <label for="editor" style="font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:var(--teal-dark)">Your query:</label>
+      <textarea id="editor" spellcheck="false" placeholder="SELECT ... FROM ... -- press Ctrl+Enter to test"></textarea>
+      <div class="btnrow">
+        <button class="act primary" onclick="testQuery()">&#9654; Test My Query <span class="kbd">(Ctrl+Enter)</span></button>
+        <button class="act ghost" onclick="toggleHint()">&#128161; Hint</button>
+        <button class="act amberbtn" onclick="showSolution()">Show Correct Answer</button>
+        <button class="act ghost" onclick="resetEditor()">Reset</button>
+        <button class="act ghost" id="nextBtn" onclick="goNext()" style="display:none">Next Question &#8594;</button>
+      </div>
+      <div class="hintbox hidden" id="hintBox"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="solution" id="solutionBox">
+        <pre id="solutionCode"></pre>
+        <div class="explain" id="solutionExplain"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="playgroundView" class="hidden">
+    <section class="card">
+      <h2 class="qtitle">&#128300; Free Playground</h2>
+      <p class="qtext">No question, no grading — just explore. All tables below are loaded together. Try JOINs, GROUP BY, subqueries, even CREATE/UPDATE (nothing leaves your browser).</p>
+      <div class="pgtablebtns" id="pgTableBtns"></div>
+      <div id="pgTableView"></div>
+      <textarea id="pgEditor" spellcheck="false" style="margin-top:14px;width:100%;min-height:120px;background:var(--editor);color:#e8f3ef;border:none;border-radius:8px;padding:14px;font-family:Consolas,monospace;font-size:14.5px" placeholder="SELECT * FROM employees WHERE salary > 80000;">SELECT * FROM employees WHERE salary > 80000;</textarea>
+      <div class="btnrow"><button class="act primary" onclick="runPlayground()">&#9654; Run Query</button></div>
+      <div class="feedback" id="pgFeedback"></div>
+      <div id="pgResult" style="margin-top:12px"></div>
+    </section>
+  </div>
+</main>
+
+<footer style="text-align:center;padding:0 20px 24px" class="muted">
+  Study flow: watch a topic in the <a href="https://youtu.be/YdoR3bGAEx4" target="_blank" rel="noopener">Gate Smashers one-shot</a>, then solve its questions here until green &#10004;. Queries run locally via SQL.js (SQLite) — no server, your answers stay in your browser.
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+<script>
+/* ---------------- Data: setups ---------------- */
+const EMP_SETUP = `
+CREATE TABLE departments(dept_id INTEGER PRIMARY KEY, dept_name TEXT, location TEXT);
+INSERT INTO departments VALUES
+ (101,'HR','Delhi'),(102,'IT','Bangalore'),(103,'Sales','Mumbai'),(104,'Finance','Chennai'),(105,'Marketing','Pune');
+CREATE TABLE employees(emp_id INTEGER PRIMARY KEY, emp_name TEXT, dept_id INTEGER, manager_id INTEGER, salary INTEGER, hire_date TEXT, city TEXT, job_title TEXT);
+INSERT INTO employees VALUES
+ (1,'Aarav Sharma',102,NULL,120000,'2020-01-10','Bangalore','Manager'),
+ (2,'Priya Nair',102,1,85000,'2021-06-01','Bangalore','Developer'),
+ (3,'Rahul Verma',102,1,75000,'2022-02-14','Pune','Developer'),
+ (4,'Sneha Iyer',103,6,55000,'2022-08-20','Mumbai','Sales Executive'),
+ (5,'Kiran Patel',103,6,48000,'2023-01-05','Mumbai','Sales Executive'),
+ (6,'Meera Joshi',103,NULL,95000,'2019-11-11','Mumbai','Manager'),
+ (7,'Arjun Singh',101,NULL,70000,'2020-07-07','Delhi','Manager'),
+ (8,'Divya Reddy',101,7,45000,'2023-03-18','Delhi','Recruiter'),
+ (9,'Vikram Mehta',104,NULL,110000,'2019-05-25','Chennai','Manager'),
+ (10,'Ananya Gupta',104,9,65000,'2021-09-30','Chennai','Analyst'),
+ (11,'Rohan Das',104,9,65000,'2022-12-01','Kolkata','Analyst'),
+ (12,'Ishita Bose',102,1,95000,'2020-10-19','Bangalore','Developer');`;
+
+const STUDENT_SETUP = `
+CREATE TABLE students(student_id INTEGER PRIMARY KEY, student_name TEXT, course TEXT, marks INTEGER, city TEXT);
+INSERT INTO students VALUES
+ (1,'Aisha Khan','DBMS',88,'Delhi'),(2,'Kabir Singh','DBMS',72,'Pune'),
+ (3,'Tara Mehta','Python',91,'Mumbai'),(4,'Dev Patel','Python',64,'Delhi'),
+ (5,'Nina Rao','DBMS',95,'Bangalore'),(6,'Riya Kapoor','Java',58,'Delhi'),
+ (7,'Yash Thakur','Java',81,'Pune'),(8,'Zoya Sheikh','Python',77,'Mumbai');`;
+
+const SETUPS = {
+  emp:     { sql: EMP_SETUP, tables: ['departments','employees'] },
+  students:{ sql: STUDENT_SETUP, tables: ['students'] }
+};
+const ALL_SETUP = EMP_SETUP + STUDENT_SETUP;
+
+/* ---------------- Question bank ---------------- */
+const QUESTIONS = [
+ /* Basics */
+ {id:1,cat:'1 · SELECT Basics',topic:'SELECT',diff:'Easy',setup:'emp',
+  title:'Names and salaries',
+  q:`Using the <code>employees</code> table, display the <code>emp_name</code> and <code>salary</code> of every employee.`,
+  hint:`You only need two columns — list them after SELECT, then say FROM employees.`,
+  solution:`SELECT emp_name, salary\nFROM employees;`,
+  explain:`<b>SELECT a, b FROM t</b> picks only those columns. Order of columns in your SELECT decides the output order — that is why column count and order matter here.`},
+ {id:2,cat:'1 · SELECT Basics',topic:'SELECT *',diff:'Easy',setup:'emp',
+  title:'Whole departments table',
+  q:`Show <b>all columns and all rows</b> of the <code>departments</code> table.`,
+  hint:`There is a shortcut symbol for "all columns".`,
+  solution:`SELECT *\nFROM departments;`,
+  explain:`<code>*</code> means all columns. Fine for quick viewing; in real projects prefer naming columns explicitly so the output does not change unexpectedly.`},
+ {id:3,cat:'1 · SELECT Basics',topic:'DISTINCT',diff:'Easy',setup:'emp',
+  title:'Unique cities',
+  q:`List each <b>city</b> in which an employee works — every city should appear only once. Columns: <code>city</code>.`,
+  hint:`Bangalore appears 3 times in the raw data. Which keyword removes duplicates?`,
+  solution:`SELECT DISTINCT city\nFROM employees;`,
+  explain:`<code>DISTINCT</code> collapses duplicate rows. Expected cities: Bangalore, Pune, Mumbai, Delhi, Chennai, Kolkata.`},
+ {id:4,cat:'1 · SELECT Basics',topic:'WHERE (intro)',diff:'Easy',setup:'emp',
+  title:'Employees in Bangalore',
+  q:`Show <code>emp_name</code> and <code>city</code> of employees who work in <b>Bangalore</b>.`,
+  hint:`Filter rows with WHERE. Text values go in single quotes.`,
+  solution:`SELECT emp_name, city\nFROM employees\nWHERE city = 'Bangalore';`,
+  explain:`WHERE keeps only rows where the condition is true. Single quotes = text literal; double quotes would be treated as an identifier (column name) in standard SQL.`},
+ {id:5,cat:'1 · SELECT Basics',topic:'Column aliases (AS)',diff:'Easy',setup:'emp',
+  title:'Rename output columns with AS',
+  q:`Show each employee's name and salary, but rename the output columns to <code>employee_name</code> and <code>monthly_salary</code> using <code>AS</code>.`,
+  hint:`Syntax: <code>column AS new_name</code>. The checker also verifies your column names here.`,
+  solution:`SELECT emp_name AS employee_name, salary AS monthly_salary\nFROM employees;`,
+  explain:`Aliases only change the displayed header — the underlying data is untouched. Interviewers love this because reports need readable headers.` ,checkCols:true},
+
+ /* WHERE */
+ {id:6,cat:'2 · Filtering with WHERE',topic:'WHERE, comparison',diff:'Easy',setup:'emp',
+  title:'Salary above 80000',
+  q:`List <code>emp_name</code> and <code>salary</code> of employees earning <b>more than 80000</b>.`,
+  hint:`Comparison operators: <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code> <code>=</code> <code>&lt;&gt;</code>. Numbers need no quotes.`,
+  solution:`SELECT emp_name, salary\nFROM employees\nWHERE salary > 80000;`,
+  explain:`Expected 5 employees: Aarav (120000), Priya (85000), Meera (95000), Vikram (110000), Ishita (95000). Numeric comparisons use no quotes.`},
+ {id:7,cat:'2 · Filtering with WHERE',topic:'AND / OR',diff:'Easy',setup:'emp',
+  title:'IT department, well paid',
+  q:`List <code>emp_name</code> and <code>salary</code> of employees in department <b>102</b> who earn <b>more than 70000</b> (both conditions must hold).`,
+  hint:`Two conditions at once → join them with AND.`,
+  solution:`SELECT emp_name, salary\nFROM employees\nWHERE dept_id = 102 AND salary > 70000;`,
+  explain:`<code>AND</code> requires all conditions true (intersection of filters); <code>OR</code> requires any one. Rahul (75000) qualifies too — 4 rows expected.`},
+ {id:8,cat:'2 · Filtering with WHERE',topic:'LIKE pattern matching',diff:'Medium',setup:'emp',
+  title:'Names starting with A',
+  q:`List <code>emp_name</code> of employees whose name <b>starts with the letter A</b>.`,
+  hint:`Pattern matching: LIKE with % wildcard. "Starts with A" = A followed by anything.`,
+  solution:`SELECT emp_name\nFROM employees\nWHERE emp_name LIKE 'A%';`,
+  explain:`<code>%</code> = any sequence (even empty), <code>_</code> = exactly one character. <code>'A%'</code> matches Aarav, Arjun, Ananya. <code>'%a'</code> would mean "ends with a" instead.`},
+ {id:9,cat:'2 · Filtering with WHERE',topic:'IN',diff:'Easy',setup:'emp',
+  title:'Employees in Delhi or Mumbai',
+  q:`List <code>emp_name</code> and <code>city</code> of employees whose city is <b>Delhi or Mumbai</b>.`,
+  hint:`For a list of alternatives, use IN ( ... ) instead of many ORs.`,
+  solution:`SELECT emp_name, city\nFROM employees\nWHERE city IN ('Delhi', 'Mumbai');`,
+  explain:`<code>IN (a, b, c)</code> is shorthand for <code>= a OR = b OR = c</code> — cleaner and faster to write. 5 rows expected.`},
+ {id:10,cat:'2 · Filtering with WHERE',topic:'BETWEEN',diff:'Easy',setup:'emp',
+  title:'Salary band 60000–90000',
+  q:`List <code>emp_name</code> and <code>salary</code> of employees whose salary is <b>between 60000 and 90000 inclusive</b>.`,
+  hint:`BETWEEN ... AND ... includes both endpoints. Fixed range, one keyword.`,
+  solution:`SELECT emp_name, salary\nFROM employees\nWHERE salary BETWEEN 60000 AND 90000;`,
+  explain:`BETWEEN is inclusive on both ends and equals <code>salary >= 60000 AND salary <= 90000</code>. 5 rows expected.`},
+
+ /* Sorting */
+ {id:11,cat:'3 · Sorting & Limit',topic:'ORDER BY',diff:'Easy',setup:'emp',looseDescCol:1,
+  title:'Highest salary first',
+  q:`List <code>emp_name</code> and <code>salary</code> sorted by salary from <b>highest to lowest</b>. The grader checks salaries descend — the relative order of the two employees tied at 95000 is free.`,
+  hint:`ORDER BY salary DESC — DESC means descending.`,
+  solution:`SELECT emp_name, salary\nFROM employees\nORDER BY salary DESC;`,
+  explain:`<code>ASC</code> is default (small to big); <code>DESC</code> reverses. Meera and Ishita tie at 95000 — with no tie-breaker either order is legitimately correct (Q13 shows how to pin it down).`},
+ {id:12,cat:'3 · Sorting & Limit',topic:'LIMIT',diff:'Easy',setup:'emp',ordered:true,
+  title:'Top 2 earners',
+  q:`Show the <b>top 2</b> highest-paid employees: <code>emp_name</code>, <code>salary</code>, highest first.`,
+  hint:`Sort descending, then cut the list with LIMIT.`,
+  solution:`SELECT emp_name, salary\nFROM employees\nORDER BY salary DESC\nLIMIT 2;`,
+  explain:`<code>ORDER BY ... DESC LIMIT 2</code> is the classic "top N" interview pattern. Expected: Aarav 120000, then Vikram 110000.`},
+ {id:13,cat:'3 · Sorting & Limit',topic:'ORDER BY multiple keys',diff:'Medium',setup:'emp',ordered:true,
+  title:'Deterministic top 3',
+  q:`Show the <b>top 3</b> earners (<code>emp_name</code>, <code>salary</code>). If salaries tie, the employee with the <b>smaller emp_id</b> comes first — so the order is fully fixed.`,
+  hint:`ORDER BY can take several keys: salary DESC, then emp_id ASC for ties.`,
+  solution:`SELECT emp_name, salary\nFROM employees\nORDER BY salary DESC, emp_id ASC\nLIMIT 3;`,
+  explain:`Meera (id 6) and Ishita (id 12) both earn 95000. Without the tie-breaker both orders are "correct", which makes auto-grading flaky — real interviewers check you notice ties. Expected third row: Meera Joshi.`},
+ {id:14,cat:'3 · Sorting & Limit',topic:'ORDER BY dates',diff:'Easy',setup:'emp',ordered:true,
+  title:'Earliest hire first',
+  q:`List <code>emp_name</code> and <code>hire_date</code> ordered by joining date, <b>earliest first</b>.`,
+  hint:`hire_date is stored as YYYY-MM-DD text, which sorts correctly alphabetically too. Try plain ORDER BY hire_date.`,
+  solution:`SELECT emp_name, hire_date\nFROM employees\nORDER BY hire_date ASC;`,
+  explain:`Dates in ISO format (YYYY-MM-DD) sort chronologically as plain text — convenient. First row should be Vikram Mehta (2019-05-25).`},
+
+ /* Aggregates */
+ {id:15,cat:'4 · Aggregates & GROUP BY',topic:'COUNT, AVG',diff:'Easy',setup:'emp',
+  title:'Headcount and average salary',
+  q:`In a <b>single row</b>, show the total number of employees as <code>total_employees</code> and the average salary as <code>avg_salary</code>.`,
+  hint:`Aggregate functions work over the whole table when there is no GROUP BY: COUNT(*) and AVG(salary).`,
+  solution:`SELECT COUNT(*) AS total_employees, AVG(salary) AS avg_salary\nFROM employees;`,
+  explain:`Aggregates collapse many rows into one. COUNT(*) = 12, AVG(salary) ≈ 77333.33. COUNT(column) would skip NULLs; COUNT(*) counts rows.`},
+ {id:16,cat:'4 · Aggregates & GROUP BY',topic:'MAX, MIN',diff:'Easy',setup:'emp',
+  title:'Highest and lowest salary',
+  q:`In one row, show the <code>MAX(salary)</code> as <code>highest</code> and <code>MIN(salary)</code> as <code>lowest</code>.`,
+  hint:`Two aggregates side by side in the SELECT list.`,
+  solution:`SELECT MAX(salary) AS highest, MIN(salary) AS lowest\nFROM employees;`,
+  explain:`Expected: highest 120000, lowest 45000. SUM, AVG, COUNT, MIN, MAX are the five core aggregates.`},
+ {id:17,cat:'4 · Aggregates & GROUP BY',topic:'GROUP BY',diff:'Medium',setup:'emp',
+  title:'Employees per department',
+  q:`For each <code>dept_id</code>, show how many employees it has. Columns: <code>dept_id</code>, <code>employee_count</code>.`,
+  hint:`GROUP BY splits rows into buckets; COUNT(*) counts each bucket.`,
+  solution:`SELECT dept_id, COUNT(*) AS employee_count\nFROM employees\nGROUP BY dept_id;`,
+  explain:`Expected: 101→2, 102→4, 103→3, 104→3. Rule: every non-aggregated column in SELECT must appear in GROUP BY.`},
+ {id:18,cat:'4 · Aggregates & GROUP BY',topic:'GROUP BY + AVG',diff:'Medium',setup:'emp',
+  title:'Average salary per city',
+  q:`For each <code>city</code>, show the average salary as <code>avg_salary</code>. Columns: <code>city</code>, <code>avg_salary</code>.`,
+  hint:`Group by city — AVG works inside each group.`,
+  solution:`SELECT city, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY city;`,
+  explain:`6 cities expected. Bangalore avg = (120000+85000+95000)/3 = 100000 exactly, a good sanity check.`},
+ {id:19,cat:'4 · Aggregates & GROUP BY',topic:'HAVING',diff:'Medium',setup:'emp',
+  title:'Departments with more than 2 people',
+  q:`Show <code>dept_id</code> of departments that have <b>more than 2 employees</b>.`,
+  hint:`HAVING filters <i>groups</i>; WHERE filters rows before grouping. You need the group-level one here.`,
+  solution:`SELECT dept_id\nFROM employees\nGROUP BY dept_id\nHAVING COUNT(*) > 2;`,
+  explain:`Expected dept_ids: 102, 103, 104 (HR has exactly 2, so it is excluded). WHERE COUNT(*) would error — aggregates do not exist yet when WHERE runs. Order of execution: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY.`},
+ {id:20,cat:'4 · Aggregates & GROUP BY',topic:'GROUP BY + SUM',diff:'Medium',setup:'emp',
+  title:'Salary spend per department',
+  q:`For each <code>dept_id</code>, show the total salary paid as <code>total_salary</code>. Columns: <code>dept_id</code>, <code>total_salary</code>.`,
+  hint:`SUM(salary) inside each department group.`,
+  solution:`SELECT dept_id, SUM(salary) AS total_salary\nFROM employees\nGROUP BY dept_id;`,
+  explain:`Expected: 101→115000, 102→375000, 103→198000, 104→240000. Sanity check: 115+375+198+240 = 928000, which equals SUM(salary) over the whole table.`},
+
+ /* Joins */
+ {id:21,cat:'5 · JOINs',topic:'INNER JOIN',diff:'Medium',setup:'emp',
+  title:'Employee with department name',
+  q:`Show <code>emp_name</code> and the <code>dept_name</code> of their department, for every employee. (No Marketing row — it has no employees.)`,
+  hint:`Data lives in two tables; link them on dept_id with JOIN ... ON. Prefix columns with table alias (e.emp_name, d.dept_name) to avoid ambiguity.`,
+  solution:`SELECT e.emp_name, d.dept_name\nFROM employees e\nJOIN departments d ON e.dept_id = d.dept_id;`,
+  explain:`INNER JOIN keeps only matching rows — 12 rows expected. Marketing (105) correctly absent because no employee references it. This "given vs reference table" join is the #1 interview pattern.`},
+ {id:22,cat:'5 · JOINs',topic:'LEFT JOIN',diff:'Medium',setup:'emp',
+  title:'Every department, even empty ones',
+  q:`List <b>every department</b> (<code>dept_name</code>) together with its employees (<code>emp_name</code>). Departments with no employees must still appear (employee will be NULL).`,
+  hint:`LEFT JOIN keeps all rows of the left table. Put departments on the left.`,
+  solution:`SELECT d.dept_name, e.emp_name\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id;`,
+  explain:`13 rows expected: 12 employees + Marketing with NULL emp_name. Swap to RIGHT JOIN and you lose Marketing — direction matters.`},
+ {id:23,cat:'5 · JOINs',topic:'LEFT JOIN + GROUP BY trap',diff:'Hard',setup:'emp',
+  title:'Headcount per department incl. zeros',
+  q:`For each department <code>dept_name</code>, show the employee count as <code>employee_count</code> — including <b>0</b> for the empty Marketing department.`,
+  hint:`LEFT JOIN, then COUNT — but careful: COUNT(*) counts the NULL row as 1. Count a column from the right table instead.`,
+  solution:`SELECT d.dept_name, COUNT(e.emp_id) AS employee_count\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_name;`,
+  explain:`Classic trap: <code>COUNT(e.emp_id)</code> skips NULLs, so Marketing = 0; <code>COUNT(*)</code> would wrongly give 1. Expected: HR 2, IT 4, Sales 3, Finance 3, Marketing 0.`},
+ {id:24,cat:'5 · JOINs',topic:'SELF JOIN',diff:'Hard',setup:'emp',
+  title:'Each employee with their manager',
+  q:`Show <code>emp_name</code> and their manager's name as <code>manager_name</code>, for employees who <b>have</b> a manager. Columns: <code>emp_name</code>, <code>manager_name</code>.`,
+  hint:`Same table twice with two aliases (e and m), joining e.manager_id = m.emp_id.`,
+  solution:`SELECT e.emp_name AS emp_name, m.emp_name AS manager_name\nFROM employees e\nJOIN employees m ON e.manager_id = m.emp_id;`,
+  explain:`4 top-bosses have NULL manager_id and drop out of the INNER self-join → 8 rows. Aliases make one physical table usable as two logical ones — favourite interview follow-up.`},
+ {id:25,cat:'5 · JOINs',topic:'JOIN + WHERE',diff:'Medium',setup:'emp',
+  title:'Bangalore office staff',
+  q:`Show <code>dept_name</code> and <code>emp_name</code> for employees of the department located in <b>Bangalore</b>. (Filter on the departments table's location.)`,
+  hint:`JOIN first to connect the tables, then WHERE on d.location.`,
+  solution:`SELECT d.dept_name, e.emp_name\nFROM employees e\nJOIN departments d ON e.dept_id = d.dept_id\nWHERE d.location = 'Bangalore';`,
+  explain:`Only IT is in Bangalore → 4 rows, all dept_name = IT. Filtering after the join keeps the logic readable.`},
+
+ /* Subqueries / set ops */
+ {id:26,cat:'6 · Subqueries & Set Operations',topic:'Subquery in WHERE',diff:'Hard',setup:'emp',
+  title:'Above-average earners',
+  q:`List <code>emp_name</code> and <code>salary</code> of employees earning <b>more than the company average salary</b>. Compute the average inside your query — do not hard-code a number.`,
+  hint:`The inner query SELECT AVG(salary) FROM employees produces one value; compare salary against it.`,
+  solution:`SELECT emp_name, salary\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees);`,
+  explain:`Average ≈ 77333, so 5 employees qualify. Subqueries evaluate first (innermost), making the outer comparison use a computed value — exactly what interviewers test vs hard-coding.`},
+ {id:27,cat:'6 · Subqueries & Set Operations',topic:'IN + subquery',diff:'Hard',setup:'emp',
+  title:'Chennai department staff',
+  q:`List <code>emp_name</code> of employees who work in the department located in <b>Chennai</b>. Use a subquery on <code>departments</code> (no JOIN).`,
+  hint:`First find dept_id(s) where location='Chennai', then check membership with IN.`,
+  solution:`SELECT emp_name\nFROM employees\nWHERE dept_id IN (SELECT dept_id FROM departments WHERE location = 'Chennai');`,
+  explain:`Inner query returns dept 104 (Finance); IN matches Vikram, Ananya, Rohan. Equivalent to a JOIN — interviewers often ask you to rewrite one form as the other.`},
+ {id:28,cat:'6 · Subqueries & Set Operations',topic:'Nested MAX (2nd highest)',diff:'Hard',setup:'emp',
+  title:'Second highest salary',
+  q:`Find the <b>second highest</b> salary in the company. Return a single value column named <code>salary</code>.`,
+  hint:`Idea: highest salary among everyone except the top earner → salary &lt; (SELECT MAX(salary)). OFFSET trick also works but breaks with ties.`,
+  solution:`SELECT MAX(salary) AS salary\nFROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees);`,
+  explain:`Expected single value: 110000 (Vikram). WARNING about the popular <code>ORDER BY salary DESC LIMIT 1 OFFSET 1</code> shortcut: it returns a duplicate if the top salary is tied (it returns the tied top value, not the next distinct one). The nested-MAX version is tie-safe for distinct values.`},
+ {id:29,cat:'6 · Subqueries & Set Operations',topic:'UNION',diff:'Medium',setup:'emp',
+  title:'Departments in Bangalore or Chennai',
+  q:`Using <code>UNION</code>, list <code>dept_id</code>s of employees located in <b>Bangalore</b> or <b>Chennai</b> (each dept once).`,
+  hint:`Two SELECTs glued with UNION; it removes duplicates automatically. Column counts must match.`,
+  solution:`SELECT dept_id FROM employees WHERE city = 'Bangalore'\nUNION\nSELECT dept_id FROM employees WHERE city = 'Chennai';`,
+  explain:`Expected: 102 and 104. UNION de-duplicates; UNION ALL would keep duplicates — a favourite one-line interview distinction (also: INTERSECT = common rows, EXCEPT = in first but not second).`},
+
+ /* Extra: students */
+ {id:30,cat:'7 · Extra Practice (Students)',topic:'WHERE revisit',diff:'Easy',setup:'students',
+  title:'Students scoring above 80',
+  q:`From <code>students</code>, list <code>student_name</code> and <code>marks</code> of students scoring <b>more than 80</b>.`,
+  hint:`Same WHERE pattern as Q6, new table.`,
+  solution:`SELECT student_name, marks\nFROM students\nWHERE marks > 80;`,
+  explain:`Expected: Aisha 88, Tara 91, Nina 95, Yash 81 — 4 rows. Transferring a pattern to a new schema is the real-world skill being tested.`},
+ {id:31,cat:'7 · Extra Practice (Students)',topic:'GROUP BY + HAVING revisit',diff:'Medium',setup:'students',
+  title:'Courses averaging above 75',
+  q:`Show each <code>course</code> whose <b>average marks exceed 75</b>. Columns: <code>course</code>, <code>avg_marks</code>.`,
+  hint:`GROUP BY course, then HAVING AVG(marks) > 75.`,
+  solution:`SELECT course, AVG(marks) AS avg_marks\nFROM students\nGROUP BY course\nHAVING AVG(marks) > 75;`,
+  explain:`Expected: DBMS (85) and Python (≈77.33); Java (69.5) is excluded. Same WHERE-vs-HAVING lesson as Q19, new costume.`},
+ {id:32,cat:'7 · Extra Practice (Students)',topic:'MAX subquery revisit',diff:'Medium',setup:'students',
+  title:'Top scorer',
+  q:`Find the student(s) with the <b>highest marks</b>: <code>student_name</code> and <code>marks</code>. Use a subquery comparing against the maximum.`,
+  hint:`marks = (SELECT MAX(marks) FROM students). Equality, not greater-than, keeps ties correctly.`,
+  solution:`SELECT student_name, marks\nFROM students\nWHERE marks = (SELECT MAX(marks) FROM students);`,
+  explain:`Expected: Nina Rao, 95. Using <code>= MAX(...)</code> instead of ORDER BY ... LIMIT 1 means tied toppers all appear — the tie-safe habit from Q28.`}
+];
+/* Q20 explanation fix: verify totals in code comments only */
+
+/* ---------------- Engine ---------------- */
+let SQL = null;
+async function initEngine(){
+  SQL = await initSqlJs({locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${f}`});
+  document.getElementById('loader').style.display='none';
+  document.getElementById('app').classList.remove('hidden');
+  buildSidebar(); selectQuestion(0); buildPlayground();
+}
+function freshDB(setupKey){
+  const db = new SQL.Database();
+  db.exec(SETUPS[setupKey].sql);
+  return db;
+}
+function runQuery(db, sql){
+  const clean = sql.trim().replace(/;\s*$/, '');
+  if(!clean) throw new Error('Query is empty.');
+  const sets = db.exec(clean);
+  if(!sets.length) return {columns:[], values:[]};
+  return sets[sets.length-1]; // last result set
+}
+function norm(v){
+  if(v === null || v === undefined) return '__NULL__';
+  if(typeof v === 'number') return String(Math.round(v*100)/100);
+  return String(v).trim();
+}
+function rowKey(r){ return r.map(norm).join('\u0001'); }
+function compareResults(exp, got, q){
+  const problems = [];
+  if(exp.columns.length !== got.columns.length)
+    problems.push(`Column count differs: expected <b>${exp.columns.length}</b> column(s), you returned <b>${got.columns.length}</b>. Re-check the columns asked for.`);
+  if(q.checkCols){
+    const e = exp.columns.map(c=>c.toLowerCase()).join(',');
+    const g = got.columns.map(c=>c.toLowerCase()).join(',');
+    if(e !== g) problems.push(`Column names differ: expected <code>${e}</code>, you used <code>${g}</code>. Use AS aliases exactly as asked.`);
+  }
+  if(exp.values.length !== got.values.length)
+    problems.push(`Row count differs: expected <b>${exp.values.length}</b> row(s), you got <b>${got.values.length}</b>. Check your WHERE / JOIN / GROUP BY filters.`);
+  const eKeys = exp.values.map(rowKey), gKeys = got.values.map(rowKey);
+  let sameRows = true;
+  if(q.looseDescCol !== undefined){
+    sameRows = [...eKeys].sort().join('|') === [...gKeys].sort().join('|');
+    if(sameRows){
+      const col = q.looseDescCol;
+      for(let i=1;i<got.values.length;i++){
+        if(Number(got.values[i][col]) > Number(got.values[i-1][col])){
+          problems.push(`Rows are right but salaries are not in <b>descending</b> order — check ORDER BY salary DESC (you may have ASC, the default).`);
+          break;
+        }
+      }
+    } else {
+      problems.push(`The rows themselves differ — some values are missing or extra. Compare the tables below row by row.`);
+    }
+    return {pass: problems.length===0, problems};
+  }
+  if(q.ordered){
+    sameRows = eKeys.length===gKeys.length && eKeys.every((k,i)=>k===gKeys[i]);
+    if(!sameRows){
+      const unorderedSame = [...eKeys].sort().join('|') === [...gKeys].sort().join('|');
+      if(unorderedSame && exp.values.length===got.values.length)
+        problems.push(`Your rows are the right set but in the <b>wrong order</b> — this question checks ordering. Add/fix ORDER BY (check ASC vs DESC, and any tie-breaker).`);
+    }
+  } else {
+    sameRows = [...eKeys].sort().join('|') === [...gKeys].sort().join('|');
+  }
+  if(!sameRows && !(q.ordered && exp.values.length===got.values.length && [...eKeys].sort().join('|')===[...gKeys].sort().join('|')))
+    problems.push(`The rows themselves differ — some values are missing or extra. Compare the tables below row by row.`);
+  return {pass: problems.length===0, problems};
+}
+function friendlyError(msg, sql){
+  let tip='';
+  const m = String(msg);
+  if(/no such column/i.test(m)) tip='A column name is misspelled or does not exist here. Check the table preview above for exact column names (spelling and case matter for names you invent).';
+  else if(/no such table/i.test(m)) tip='That table does not exist in this question. Check the live table preview — you may be using a table from a different question.';
+  else if(/syntax error/i.test(m)) tip='Syntax error — usually a missing comma, a misplaced keyword, or a missing parenthesis. Read your query clause by clause: SELECT ... FROM ... WHERE ... GROUP BY ... HAVING ... ORDER BY ... LIMIT.';
+  else if(/ambiguous/i.test(m)) tip='Ambiguous column: two joined tables have the same column name. Qualify it as e.column or d.column using your table aliases.';
+  else if(/must appear in the GROUP BY|not allowed here/i.test(m)) tip='Aggregate mixing error: non-aggregated columns must be in GROUP BY, and aggregates cannot go in WHERE (use HAVING).';
+  return tip;
+}
+
+/* ---------------- Rendering helpers ---------------- */
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderTable(res, caption){
+  if(!res.columns.length) return `<p class="muted">${esc(caption||'')} Query ran but returned no rows/columns (it may have been an INSERT/UPDATE — use a SELECT to see results).</p>`;
+  let h = `<div class="tscroll"><table><thead><tr>${res.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>`;
+  if(!res.values.length) h += `<tr><td colspan="${res.columns.length}" style="text-align:center;color:var(--muted)">(0 rows)</td></tr>`;
+  res.values.slice(0,60).forEach(r=>{
+    h += '<tr>' + r.map(v=> v===null ? `<td class="null">NULL</td>` : `<td>${esc(v)}</td>`).join('') + '</tr>';
+  });
+  h += '</tbody></table></div>';
+  if(res.values.length>60) h += `<p class="muted">…showing first 60 of ${res.values.length} rows</p>`;
+  return h;
+}
+
+/* ---------------- State ---------------- */
+let currentIdx = 0;
+let solved = new Set(JSON.parse(localStorage.getItem('sql-practice-progress-v2')||'[]'));
+function saveProgress(){ localStorage.setItem('sql-practice-progress-v2', JSON.stringify([...solved])); updateScore(); }
+function updateScore(){
+  document.getElementById('scoreNum').textContent = `${solved.size} / ${QUESTIONS.length}`;
+  document.getElementById('scoreBar').style.width = (solved.size/QUESTIONS.length*100)+'%';
+}
+function buildSidebar(){
+  const sb = document.getElementById('sidebar');
+  let h='', lastCat='';
+  QUESTIONS.forEach((q,i)=>{
+    if(q.cat!==lastCat){ h+=`<h3>${esc(q.cat)}</h3>`; lastCat=q.cat; }
+    h+=`<button class="qitem${i===currentIdx?' active':''}" id="side-${q.id}" onclick="selectQuestion(${i})">${q.id}. ${esc(q.title)}${solved.has(q.id)?'<span class="done">&#10004;</span>':''}</button>`;
+  });
+  sb.innerHTML=h; updateScore();
+}
+function selectQuestion(i){
+  currentIdx=i;
+  const q=QUESTIONS[i];
+  document.querySelectorAll('.qitem').forEach(el=>el.classList.remove('active'));
+  const btn=document.getElementById('side-'+q.id); if(btn) btn.classList.add('active');
+  document.getElementById('qMeta').innerHTML =
+    `<span class="chip">Q${q.id}</span><span class="chip">${esc(q.cat)}</span><span class="chip topic">Video topic: ${esc(q.topic)}</span><span class="chip diff-${q.diff}">Level: ${q.diff}</span>${q.ordered?'<span class="chip">Order matters</span>':''}`;
+  document.getElementById('qTitle').textContent = q.title;
+  document.getElementById('qText').innerHTML = q.q;
+  const db=freshDB(q.setup);
+  document.getElementById('qTables').innerHTML = SETUPS[q.setup].tables.map(t=>{
+    const res=runQuery(db,`SELECT * FROM ${t}`);
+    return `<div><p class="tname">${t}</p>${renderTable(res)}</div>`;
+  }).join('');
+  db.close();
+  document.getElementById('editor').value='';
+  document.getElementById('hintBox').classList.add('hidden');
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('solutionBox').classList.remove('show');
+  document.getElementById('nextBtn').style.display = solved.has(q.id) ? '' : 'none';
+  document.getElementById('editor').focus();
+}
+function toggleHint(){
+  const q=QUESTIONS[currentIdx], box=document.getElementById('hintBox');
+  box.innerHTML = '<b>&#128161; Hint:</b> '+q.hint;
+  box.classList.toggle('hidden');
+}
+function resetEditor(){ document.getElementById('editor').value=''; document.getElementById('editor').focus(); }
+function showSolution(){
+  const q=QUESTIONS[currentIdx];
+  document.getElementById('solutionCode').textContent=q.solution;
+  document.getElementById('solutionExplain').innerHTML='<b>Why this works:</b> '+q.explain;
+  document.getElementById('solutionBox').classList.add('show');
+  document.getElementById('feedback').className='feedback';
+}
+function goNext(){ selectQuestion((currentIdx+1)%QUESTIONS.length); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function testQuery(){
+  const q=QUESTIONS[currentIdx];
+  const userSql=document.getElementById('editor').value;
+  const fb=document.getElementById('feedback');
+  let exp, got, err='';
+  try{
+    let db=freshDB(q.setup); exp=runQuery(db,q.solution); db.close();
+    db=freshDB(q.setup); got=runQuery(db,userSql); db.close();
+  }catch(e){ err=e.message; }
+  fb.className='feedback show';
+  if(err){
+    const tip=friendlyError(err,userSql);
+    fb.classList.add('bad');
+    fb.innerHTML=`<h3>&#10060; Query error — not counted yet</h3><pre class="err">${esc(err)}</pre>${tip?`<p><b>Fix:</b> ${tip}</p>`:''}<p>Your query never ran, so nothing is marked wrong permanently — fix it and press <b>Test My Query</b> again.</p>`;
+    return;
+  }
+  const {pass,problems}=compareResults(exp,got,q);
+  if(pass){
+    solved.add(q.id); saveProgress();
+    buildSidebar();
+    fb.classList.add('ok');
+    fb.innerHTML=`<h3>&#127881; Correct! Q${q.id} solved 🎉</h3><p>Your result matches the expected output exactly${q.ordered?' (including row order)':''} — ${got.values.length} row(s), ${got.columns.length} column(s).</p><p><b>Then try:</b> re-type the solution from memory, and open the explanation below once.</p>`;
+    document.getElementById('solutionCode').textContent=q.solution;
+    document.getElementById('solutionExplain').innerHTML='<b>Why this works:</b> '+q.explain;
+    document.getElementById('solutionBox').classList.add('show');
+    document.getElementById('nextBtn').style.display='';
+  } else {
+    fb.classList.add('bad');
+    fb.innerHTML=`<h3>&#10060; Not quite — here's the difference</h3><ul style="margin:4px 0 0 16px;padding:0">${problems.map(p=>`<li>${p}</li>`).join('')}</ul>
+      <p>Use the <b>Hint</b> button, compare both tables below, fix your query, and test again. Or reveal the correct answer and study why — then re-write it yourself.</p>
+      <div class="diffgrid">
+        <div><h4>&#9989; Expected result (${exp.values.length} rows)</h4>${renderTable(exp)}</div>
+        <div><h4>&#128221; Your result (${got.values.length} rows)</h4>${renderTable(got)}</div>
+      </div>`;
+  }
+}
+
+/* ---------------- Playground ---------------- */
+let pgDB=null;
+function buildPlayground(){
+  pgDB=new SQL.Database(); pgDB.exec(ALL_SETUP);
+  const btns=document.getElementById('pgTableBtns');
+  btns.innerHTML=['departments','employees','students'].map(t=>`<button class="act ghost" onclick="pgViewTable('${t}')">${t}</button>`).join('');
+  pgViewTable('employees');
+}
+function pgViewTable(t){
+  const res=runQuery(pgDB,`SELECT * FROM ${t}`);
+  document.getElementById('pgTableView').innerHTML=`<p class="tname" style="margin:6px 0">${t}</p>`+renderTable(res);
+}
+function runPlayground(){
+  const fb=document.getElementById('pgFeedback'), out=document.getElementById('pgResult');
+  fb.className='feedback show'; out.innerHTML='';
+  try{
+    const sets=pgDB.exec(document.getElementById('pgEditor').value.trim().replace(/;\s*$/,''));
+    fb.classList.add('ok');
+    fb.innerHTML=`<h3>&#9989; Ran OK</h3><p class="muted">If you changed data (INSERT/UPDATE/DELETE/CREATE), the table buttons above now show the new state — in this playground only.</p>`;
+    out.innerHTML = sets.length ? renderTable(sets[sets.length-1]) : '<p class="muted">Statements executed. Use a SELECT (or click a table button) to see data.</p>';
+  }catch(e){
+    fb.classList.add('bad');
+    fb.innerHTML=`<h3>&#10060; Error</h3><pre class="err">${esc(e.message)}</pre><p>${esc(friendlyError(e.message,''))}</p>`;
+  }
+}
+function switchTab(tab){
+  const prac = tab==='practice';
+  document.getElementById('tabPractice').classList.toggle('active',prac);
+  document.getElementById('tabPlay').classList.toggle('active',!prac);
+  document.getElementById('practiceView').classList.toggle('hidden',!prac);
+  document.getElementById('playgroundView').classList.toggle('hidden',prac);
+  document.getElementById('sidebar').classList.toggle('hidden',!prac);
+}
+
+/* Editor niceties */
+document.getElementById('editor').addEventListener('keydown',e=>{
+  if(e.key==='Tab'){ e.preventDefault(); const el=e.target,s=el.selectionStart; el.value=el.value.slice(0,s)+'  '+el.value.slice(el.selectionEnd); el.selectionStart=el.selectionEnd=s+2; }
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); testQuery(); }
+});
+document.getElementById('pgEditor').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); runPlayground(); }
+});
+
+/* Hidden self-check: runs every solution, returns row counts (open console & call __sqlTest()) */
+window.__sqlTest = async function(){
+  const out=[];
+  for(const q of QUESTIONS){
+    try{ const db=freshDB(q.setup); const r=runQuery(db,q.solution); db.close(); out.push(`Q${q.id} OK rows=${r.values.length} cols=${r.columns.length} first=${JSON.stringify(r.values[0]||null)}`); }
+    catch(e){ out.push(`Q${q.id} FAIL ${e.message}`); }
+  }
+  console.log(out.join('\n')); return out;
+};
+
+initEngine().catch(e=>{
+  document.getElementById('loader').innerHTML=`<span style="color:#dc2626">Could not load the SQL engine.</span><br>Check your internet connection (the engine loads from cdnjs once, then caches), then refresh.<br><span class="muted">${esc(e.message)}</span>`;
+});
+updateScore();
+</script>
+</body>
+</html>
